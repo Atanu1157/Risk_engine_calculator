@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pro Terminal v22</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  :root {
+    --bg: #080b10; --bg2: #0d1219; --bg3: #111820; --bg4: #161e28;
+    --border: #1e2d3d; --accent: #00aaff; --gold: #e8b800;
+    --green: #00d084; --red: #ff4d4d; --text: #c8d8e8; --text2: #8899aa;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Rajdhani', sans-serif;
+    background: var(--bg); color: var(--text);
+    min-height: 100vh; overflow-x: hidden; padding: 20px;
+  }
+
+  .container { max-width: 1600px; margin: 0 auto; display: grid; grid-template-columns: 420px 1fr; gap: 24px; }
+
+  .panel { background: var(--bg2); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; padding: 20px; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .panel-title { font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); }
+
+  .input-row { display: flex; gap: 12px; margin-bottom: 15px; }
+  .field { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  label { font-size: 10px; color: var(--text2); margin-bottom: 6px; font-family: 'JetBrains Mono'; text-transform: uppercase; }
+  input { 
+    background: var(--bg); border: 1px solid var(--border); color: #fff; padding: 10px; 
+    border-radius: 3px; font-family: 'JetBrains Mono'; font-size: 13px; outline: none; width: 100%;
+  }
+  input:focus { border-color: var(--accent); }
+
+  .stat-banner {
+    background: #000; padding: 15px; border-radius: 4px; border-left: 4px solid var(--gold);
+    margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .banner-label { font-size: 11px; color: var(--text2); font-family: 'JetBrains Mono'; }
+  .banner-val { font-family: 'JetBrains Mono'; font-size: 26px; font-weight: 700; color: var(--gold); }
+
+  .side-toggle { display: flex; gap: 8px; margin-bottom: 15px; }
+  .side-btn { flex: 1; padding: 12px; border: none; border-radius: 3px; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 12px; font-family: 'Rajdhani'; letter-spacing: 1px; }
+  .btn-buy { background: var(--green); color: #000; }
+  .btn-sell { background: var(--red); color: #fff; }
+
+  .lot-box { background: #000; border: 2px solid var(--accent); padding: 20px; text-align: center; border-radius: 4px; margin-bottom: 15px; }
+  .lot-val { font-family: 'JetBrains Mono'; font-size: 48px; font-weight: 700; line-height: 1; color: #fff; }
+  .lot-label { font-size: 11px; letter-spacing: 3px; color: var(--accent); margin-top: 10px; font-weight: 700; }
+
+  .level-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 15px; }
+  .level-card { background: var(--bg4); border: 1px solid var(--border); padding: 10px; border-radius: 4px; text-align: center; }
+  .level-lab { font-size: 9px; color: var(--text2); display: block; margin-bottom: 4px; font-family: 'JetBrains Mono'; }
+  .level-val { font-family: 'JetBrains Mono'; font-size: 18px; font-weight: 700; }
+
+  .tax-table { width: 100%; border-collapse: collapse; font-family: 'JetBrains Mono'; font-size: 11px; margin-bottom: 20px; background: rgba(0,0,0,0.2); }
+  .tax-table td { padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.03); }
+  .tax-table .label { color: var(--text2); }
+  .tax-table .total { font-weight: 700; color: var(--gold); border-top: 1px solid var(--border); }
+
+  .outcome-box { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; padding: 12px; background: #000; border: 1px solid var(--border); border-radius: 4px;}
+  .outcome-item { text-align: center; }
+  .outcome-lab { font-size: 9px; color: var(--text2); text-transform: uppercase; margin-bottom: 4px; display: block;}
+  .outcome-val { font-family: 'JetBrains Mono'; font-size: 15px; font-weight: 700; }
+
+  .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .btn-log { padding: 15px; border: none; border-radius: 3px; font-weight: 700; cursor: pointer; text-transform: uppercase; color: #fff; font-size: 12px; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .stat-card { background: var(--bg3); border: 1px solid var(--border); padding: 12px; border-radius: 4px; }
+  .sc-lab { font-size: 10px; color: var(--text2); display: block; margin-bottom: 5px; text-transform: uppercase; }
+  .sc-val { font-family: 'JetBrains Mono'; font-size: 16px; font-weight: 700; }
+
+  .chart-container { height: 320px; margin-bottom: 20px; background: rgba(0,0,0,0.1); border: 1px solid var(--border); border-radius: 4px; padding: 10px; }
+  #dailyAlert { padding: 12px; border-radius: 4px; font-size: 11px; margin-bottom: 15px; display: none; font-family: 'JetBrains Mono'; background: rgba(255, 77, 77, 0.1); border: 1px solid var(--red); color: var(--red); }
+  
+  .journal-box { overflow-y: auto; max-height: 450px; border: 1px solid var(--border); border-radius: 4px; }
+  table { width: 100%; border-collapse: collapse; font-family: 'JetBrains Mono'; font-size: 10px; }
+  th { text-align: left; padding: 12px; color: var(--text2); position: sticky; top: 0; background: var(--bg4); border-bottom: 2px solid var(--border); }
+  td { padding: 12px; border-bottom: 1px solid var(--border); }
+
+  .btn-reset { background: none; border: 1px solid var(--red); color: var(--red); padding: 5px 10px; font-size: 10px; border-radius: 3px; cursor: pointer; opacity: 0.5; transition: 0.3s; margin-top: 15px;}
+  .btn-reset:hover { opacity: 1; background: var(--red); color: #fff; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="panel">
+    <div class="panel-header"><div class="panel-title">Position Risk Engine</div></div>
+    
+    <div class="stat-banner">
+      <div class="banner-label">LIVE COMPOUNDING BALANCE</div>
+      <div class="banner-val" id="disp_live_balance">₹0.00</div>
+    </div>
+
+    <div class="side-toggle">
+      <button id="sBuy" class="side-btn btn-buy" onclick="setSide('BUY')">BUY / LONG</button>
+      <button id="sSell" class="side-btn btn-sell" style="opacity:0.3" onclick="setSide('SELL')">SELL / SHORT</button>
+    </div>
+
+    <div id="dailyAlert"></div>
+
+    <div class="input-row">
+      <div class="field"><label>Stock Script</label><input type="text" id="scriptName" placeholder="SYMBOL"></div>
+      <div class="field"><label>Starting Capital</label><input type="number" id="balance" value="6500"></div>
+    </div>
+
+    <div class="input-row">
+      <div class="field"><label>Risk Per Trade %</label><input type="number" id="riskPct" value="2" min="1" step="0.1"></div>
+      <div class="field"><label>Max Daily Loss %</label><input type="number" id="maxDaily" value="6" min="1" step="0.1"></div>
+    </div>
+
+    <div class="input-row">
+      <div class="field"><label>Daily Target %</label><input type="number" id="dailyTargetPct" value="3" min="1" step="0.1"></div>
+      <div class="field"><label>&nbsp;</label><input type="number" style="visibility:hidden"></div>
+    </div>
+
+    <div class="input-row">
+      <div class="field"><label>Entry Price</label><input type="number" id="entryPrice" value="1000" min="0" step="0.01"></div>
+      <div class="field"><label>Leverage</label><input type="number" id="leverage" value="5" min="1"></div>
+    </div>
+
+    <div class="input-row">
+      <div class="field"><label style="color:var(--gold)">Manual SL Exit Price</label><input type="number" id="manualSL" style="border-color:var(--gold)"></div>
+      <div class="field"><label>Slippage %</label><input type="number" id="slippagePct" value="0.04" step="0.01"></div>
+    </div>
+
+    <div class="input-row">
+        <div class="field"><label>Risk : Reward (Target)</label><input type="number" id="rrRatio" value="2" min="1" step="0.1"></div>
+    </div>
+
+    <div class="lot-box">
+      <div class="lot-val" id="resQty">0</div>
+      <div class="lot-label">QUANTITY TO TRADE</div>
+    </div>
+
+    <div class="input-row">
+      <div class="field"><label>Actual Qty Traded</label><input type="number" id="actualQty" min="0" step="1" placeholder="Enter manual qty or leave blank"></div>
+    </div>
+
+    <div class="level-grid">
+        <div class="level-card">
+            <span class="level-lab">TARGET PRICE (TP)</span>
+            <span class="level-val" id="disp_tp" style="color:var(--green)">0.00</span>
+        </div>
+        <div class="level-card">
+            <span class="level-lab">STOP LOSS (SL)</span>
+            <span class="level-val" id="disp_sl" style="color:var(--red)">0.00</span>
+        </div>
+    </div>
+
+    <table class="tax-table">
+      <tr><td class="label">Brokerage (0.06% Round Trip)</td><td id="d_brok">₹0.00</td></tr>
+      <tr><td class="label">Slippage Loss (Exit)</td><td id="d_slip">₹0.00</td></tr>
+      <tr class="total"><td>Estimated Charges</td><td id="d_total">₹0.00</td></tr>
+      <tr style="color:var(--green);"><td class="label">Daily Budget Left</td><td id="d_budget">₹0.00</td></tr>
+      <tr style="color:var(--gold);"><td class="label">Daily Target Left</td><td id="d_target">₹0.00</td></tr>
+    </table>
+
+    <div class="outcome-box">
+        <div class="outcome-item">
+            <span class="outcome-lab">Net Profit (TP)</span>
+            <span class="outcome-val" id="proj_win" style="color:var(--green)">+₹0.00</span>
+        </div>
+        <div class="outcome-item">
+            <span class="outcome-lab">Net Loss (SL)</span>
+            <span class="outcome-val" id="proj_loss" style="color:var(--red)">-₹0.00</span>
+        </div>
+    </div>
+
+    <div class="action-grid">
+      <button class="btn-log" style="background:var(--green); color:#000;" onclick="logTrade('WIN')">Log Target ✅</button>
+      <button class="btn-log" style="background:var(--red);" onclick="logTrade('LOSS')">Log Stop Loss ❌</button>
+    </div>
+    
+    <center><button class="btn-reset" onclick="resetAll()">RESET ALL DATA</button></center>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">Performance Analytics</div>
+      <button onclick="exportExcel()" style="background:#1d6f42; color:#fff; border:none; padding:6px 12px; font-size:10px; border-radius:3px; cursor:pointer;">📥 EXCEL EXPORT</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><span class="sc-lab">Gross P&L</span><span class="sc-val" id="stat_gross">₹0</span></div>
+      <div class="stat-card"><span class="sc-lab">Total Charges</span><span class="sc-val" id="stat_fees" style="color:var(--red)">₹0</span></div>
+      <div class="stat-card"><span class="sc-lab">Net P&L</span><span class="sc-val" id="stat_net" style="color:var(--accent)">₹0</span></div>
+      <div class="stat-card"><span class="sc-lab">Win Rate</span><span class="sc-val" id="stat_win">0%</span></div>
+    </div>
+
+    <div class="chart-container"><canvas id="equityChart"></canvas></div>
+
+    <div class="journal-box">
+      <table id="journalTable">
+        <thead>
+          <tr>
+            <th>Date/Time</th>
+            <th>Script</th>
+            <th>Side</th>
+            <th>Entry</th>
+            <th>Exit</th>
+            <th>Starting Capital</th>
+            <th>Qty</th>
+            <th>Gross P&L</th>
+            <th>Charges</th>
+            <th>Net P&L</th>
+            <th>Balance</th>
+            <th>X</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  let side = 'BUY';
+  let trades = JSON.parse(localStorage.getItem('tradeLogs_v18_final')) || [];
+  let chart;
+  let prevStartBal = parseFloat(document.getElementById('balance').value) || 0;
+
+  const fields = ['balance', 'riskPct', 'maxDaily', 'dailyTargetPct', 'entryPrice', 'leverage', 'manualSL', 'rrRatio', 'slippagePct', 'actualQty'];
+  fields.forEach(id => document.getElementById(id).addEventListener('input', calculate));
+  document.getElementById('balance').addEventListener('change', onStartingCapitalChange);
+
+  function clampValue(id, min, max) {
+    const el = document.getElementById(id);
+    let v = parseFloat(el.value);
+    if (!Number.isFinite(v)) return min;
+    if (v < min) v = min;
+    if (v > max) v = max;
+    el.value = v;
+    return v;
+  }
+
+  function onStartingCapitalChange() {
+    const balanceEl = document.getElementById('balance');
+    const newBal = Math.max(0, parseFloat(balanceEl.value) || 0);
+
+    prevStartBal = newBal;
+    updateUI();
+  }
+
+  function setSide(s) {
+    side = s;
+    document.getElementById('sBuy').style.opacity = (s === 'BUY') ? '1' : '0.3';
+    document.getElementById('sSell').style.opacity = (s === 'SELL') ? '1' : '0.3';
+    calculate();
+  }
+
+  function initChart() {
+    const ctx = document.getElementById('equityChart').getContext('2d');
+    chart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: ['Start'],
+        datasets: [
+          { label: 'PnL', data: [0], borderColor: '#00aaff', backgroundColor: 'rgba(0,170,255,0.1)', fill: true, tension: 0.2 },
+          { label: 'Miscellaneous (Starting Capital)', data: [0], borderColor: '#e8b800', backgroundColor: 'rgba(232,184,0,0.1)', fill: false, borderDash: [6, 4], tension: 0.2, pointRadius: 4 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, labels: { color: '#c8d8e8' } } } }
+    });
+    updateUI();
+  }
+
+  function calculate() {
+    const startBal = Math.max(0, parseFloat(document.getElementById('balance').value) || 0);
+    document.getElementById('balance').value = startBal;
+
+    const totalNetRealized = trades.reduce((sum, t) => sum + t.netPnl, 0);
+    const liveBal = startBal + totalNetRealized;
+    document.getElementById('disp_live_balance').textContent = `₹${liveBal.toLocaleString('en-IN', {minimumFractionDigits:2})}`;
+
+    const maxDailyPct = clampValue('maxDaily', 1, 100);
+    const dailyTargetPct = clampValue('dailyTargetPct', 1, 100);
+    let riskPct = clampValue('riskPct', 0, 100);
+    if (riskPct > maxDailyPct) {
+      riskPct = maxDailyPct;
+      document.getElementById('riskPct').value = riskPct;
+    }
+
+    const entry = parseFloat(document.getElementById('entryPrice').value) || 1;
+    const leverage = parseFloat(document.getElementById('leverage').value) || 1;
+    const rr = parseFloat(document.getElementById('rrRatio').value) || 1;
+    const slipRate = (parseFloat(document.getElementById('slippagePct').value) || 0) / 100;
+
+    const dailyLossLimit = startBal * (maxDailyPct / 100);
+    const lossUsed = Math.max(0, -totalNetRealized);
+    const remainingBudget = Math.max(0, dailyLossLimit - lossUsed);
+    const dailyTargetLimit = startBal * (dailyTargetPct / 100);
+    const remainingTarget = Math.max(0, dailyTargetLimit - totalNetRealized);
+    const alertBox = document.getElementById('dailyAlert');
+    
+    let riskAmt = liveBal * (riskPct / 100);
+
+    if (remainingBudget <= 0) {
+        alertBox.style.display = 'block'; alertBox.textContent = "⚠ MAX DAILY LOSS LIMIT REACHED.";
+        riskAmt = 0;
+    } else if (riskAmt > remainingBudget) {
+        alertBox.style.display = 'block'; alertBox.textContent = `⚠ Risk capped by budget: ₹${remainingBudget.toFixed(0)}`;
+        riskAmt = remainingBudget;
+    } else { alertBox.style.display = 'none'; }
+
+    let sl = parseFloat(document.getElementById('manualSL').value);
+    if (!sl) sl = side === 'BUY' ? entry * 0.99 : entry * 1.01;
+
+    const pDiff = Math.abs(entry - sl);
+    let suggestedQty = (pDiff > 0) ? Math.floor(riskAmt / pDiff) : 0;
+    const maxQ = Math.floor((liveBal * leverage * 0.95) / entry);
+    if (suggestedQty > maxQ) suggestedQty = maxQ;
+
+    let actualQty = parseInt(document.getElementById('actualQty').value, 10);
+    if (!Number.isFinite(actualQty) || actualQty < 0) actualQty = suggestedQty;
+    if (actualQty > maxQ) actualQty = maxQ;
+    document.getElementById('actualQty').value = actualQty;
+
+    const tp = side === 'BUY' ? entry + (pDiff * rr) : entry - (pDiff * rr);
+    document.getElementById('disp_tp').textContent = tp.toFixed(2);
+    document.getElementById('disp_sl').textContent = sl.toFixed(2);
+
+    const turnoverWin = (entry + tp) * actualQty;
+    const turnoverLoss = (entry + sl) * actualQty;
+    const feesWin = (turnoverWin * 0.0003) + (tp * actualQty * slipRate);
+    const feesLoss = (turnoverLoss * 0.0003) + (sl * actualQty * slipRate);
+
+    const grossWin = (side === 'BUY' ? (tp - entry) : (entry - tp)) * actualQty;
+    const grossLoss = (side === 'BUY' ? (sl - entry) : (entry - sl)) * actualQty;
+
+    document.getElementById('resQty').textContent = suggestedQty.toLocaleString();
+    document.getElementById('d_brok').textContent = `₹${(turnoverLoss * 0.0003).toFixed(2)}`;
+    document.getElementById('d_slip').textContent = `₹${(sl * actualQty * slipRate).toFixed(2)}`;
+    document.getElementById('d_total').textContent = `₹${feesLoss.toFixed(2)}`;
+    document.getElementById('d_budget').textContent = `₹${remainingBudget.toFixed(2)}`;
+    document.getElementById('d_target').textContent = `₹${remainingTarget.toFixed(2)}`;
+    
+    document.getElementById('proj_win').textContent = `+₹${(grossWin - feesWin).toFixed(2)}`;
+    document.getElementById('proj_loss').textContent = `₹${(grossLoss - feesLoss).toFixed(2)}`;
+
+    if (remainingTarget <= 0) {
+      alertBox.style.display = 'block';
+      alertBox.textContent = '🎯 DAILY TARGET HIT.';
+    }
+
+    return { qty: actualQty, suggestedQty, sl, tp, grossWin, grossLoss, feesWin, feesLoss, liveBalBefore: liveBal, remainingBudget, remainingTarget };
+  }
+
+  function logTrade(type) {
+    const data = calculate();
+    if (data.qty <= 0) { alert("Actual quantity must be greater than 0"); return; }
+
+    const gross = type === 'WIN' ? data.grossWin : data.grossLoss;
+    const fees = type === 'WIN' ? data.feesWin : data.feesLoss;
+    const tradeStartCap = Math.max(0, parseFloat(document.getElementById('balance').value) || 0);
+
+    trades.push({
+      date: new Date().toLocaleDateString(),
+      time: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}),
+      script: (document.getElementById('scriptName').value || "STOCK").toUpperCase(),
+      side: side, 
+      entry: parseFloat(document.getElementById('entryPrice').value), 
+      exit: type === 'WIN' ? data.tp : data.sl, 
+      startingCap: tradeStartCap,
+      suggestedQty: data.suggestedQty,
+      qty: data.qty,
+      grossPnl: gross, 
+      fees: fees, 
+      netPnl: gross - fees,
+      endCap: data.liveBalBefore + (gross - fees)
+    });
+
+    localStorage.setItem('tradeLogs_v18_final', JSON.stringify(trades));
+    updateUI();
+  }
+
+  function updateUI() {
+    const tbody = document.querySelector('#journalTable tbody');
+    tbody.innerHTML = '';
+    let gSum = 0, fSum = 0, nSum = 0, wins = 0, peak = 0, dds = [];
+
+    trades.forEach(t => {
+      gSum += t.grossPnl; fSum += t.fees; nSum += t.netPnl;
+      if (nSum > peak) peak = nSum;
+      if (peak - nSum > 0) dds.push(peak - nSum);
+      if (t.netPnl > 0) wins++;
+    });
+
+    document.getElementById('stat_gross').textContent = `₹${gSum.toFixed(0)}`;
+    document.getElementById('stat_fees').textContent = `₹${fSum.toFixed(0)}`;
+    document.getElementById('stat_net').textContent = `₹${nSum.toFixed(0)}`;
+    document.getElementById('stat_win').textContent = trades.length ? Math.round((wins/trades.length)*100)+'%' : '0%';
+
+    if (chart) {
+        chart.data.labels = ['Start', ...trades.map((_, i) => `T${i+1}`)];
+        chart.data.datasets[0].data = [0, ...trades.reduce((acc, t) => [...acc, (acc[acc.length-1] || 0) + t.netPnl], [])];
+        chart.data.datasets[1].data = trades.length
+          ? [trades[0].startingCap, ...trades.map(t => t.startingCap)]
+          : [Math.max(0, parseFloat(document.getElementById('balance').value) || 0)];
+        chart.update();
+    }
+
+    trades.slice().reverse().forEach((t, i) => {
+      const actualIdx = trades.length - 1 - i;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${t.date}<br>${t.time}</td>
+        <td>${t.script}</td>
+        <td style="color:${t.side==='BUY'?'var(--green)':'var(--red)'}">${t.side}</td>
+        <td>${t.entry}</td>
+        <td>${t.exit.toFixed(2)}</td>
+        <td>₹${(t.startingCap || 0).toFixed(0)}</td>
+        <td>${t.qty}</td>
+        <td style="color:${t.grossPnl>=0?'var(--green)':'var(--red)'}">₹${t.grossPnl.toFixed(0)}</td>
+        <td style="color:var(--red)">₹${t.fees.toFixed(0)}</td>
+        <td style="color:${t.netPnl>=0?'var(--green)':'var(--red)'}">₹${t.netPnl.toFixed(0)}</td>
+        <td style="color:var(--gold)">₹${t.endCap.toFixed(0)}</td>
+        <td><button onclick="del(${actualIdx})" style="color:var(--text2); background:none; border:none; cursor:pointer;">✕</button></td>`;
+      tbody.appendChild(tr);
+    });
+    calculate();
+  }
+
+  function exportExcel() {
+    let csv = "Date,Time,Script,Side,Entry,Exit,StartingCapital,SuggestedQty,ActualQty,GrossPnl,Charges,NetPnl,FinalBalance\n";
+    trades.forEach(t => {
+      csv += `${t.date},${t.time},${t.script},${t.side},${t.entry},${t.exit.toFixed(2)},${(t.startingCap || 0).toFixed(2)},${(t.suggestedQty || 0)},${t.qty},${t.grossPnl.toFixed(2)},${t.fees.toFixed(2)},${t.netPnl.toFixed(2)},${t.endCap.toFixed(2)}\n`;
+    });
+    const blob = new Blob([csv], {type:'text/csv'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `Terminal_Report_${new Date().toLocaleDateString()}.csv`;
+    a.click();
+  }
+
+  function del(idx) { 
+    if(confirm("Delete this trade?")) {
+        trades.splice(idx,1); 
+        localStorage.setItem('tradeLogs_v18_final', JSON.stringify(trades));
+        updateUI(); 
+    }
+  }
+
+  function resetAll() {
+    if(confirm("DANGER: Wipe all trade logs?")) {
+        trades = []; localStorage.removeItem('tradeLogs_v18_final'); updateUI();
+    }
+  }
+
+  initChart();
+</script>
+</body>
+</html>
